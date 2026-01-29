@@ -1,0 +1,8 @@
+1 npm create vite@latest jwtclient -- --template react
+
+2 cd jwtclient 로 가서
+npm install
+
+3  npm install react-router-dom
+
+4 npm run dev
