@@ -7,13 +7,13 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
-@Table(name="provider")
+@Table(name = "provider")
 public class Provider {
     @Id
-    @GeneratedValue(strategy= GenerationType.IDENTITY)
-    @Column(name="provider_id")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "provider_id")
     private int providerId;
 
-    @Column(name="provider_name", length = 25)
+    @Column(name = "provider_name", length = 25)
     private String providerName;
 }

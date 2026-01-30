@@ -2,6 +2,8 @@ package com.ch.jwtserver.member.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -14,6 +16,17 @@ import java.util.List;
 
 @Configuration
 public class SecurityConfig {
+//    private final CustomLoginSuccessHandler customLoginSuccessHandler;
+//
+//    public SecurityConfig(CustomLoginSuccessHandler customLoginSuccessHandler) {
+//        this.customLoginSuccessHandler = customLoginSuccessHandler;
+//    }
+    // AuthenticationManager를 수동으로 등록 (Filter에서 사용하거나 필요시 주입)
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
+        return configuration.getAuthenticationManager();
+    }
+
     @Bean
     public PasswordEncoder passwordEncoder(){
         return new BCryptPasswordEncoder();
@@ -36,22 +49,50 @@ public class SecurityConfig {
 
         return source;
     }
-
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)throws Exception{
-        //스프링부트에서 설정해놓은 필터체인을 내가 원하는 방식으로 바꿔서 , 바뀐 securityFilterChain 반환
-        http.cors(cors->{}); //위에 설정한 빈을 사용
-        http.csrf(csrf->csrf.disable());
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                                   CustomLoginSuccessHandler successHandler) throws Exception {
+        http.cors(cors -> {});
+        http.csrf(csrf -> csrf.disable());
+        http.httpBasic(basic -> basic.disable());
 
-        //폼 로그인 끄기. jwt수업만을 위해
-        http.formLogin(form->form.disable());
-        http.httpBasic(basic->basic.disable());
+        // 폼 로그인 설정
+        http.formLogin(form -> form
+                .loginProcessingUrl("/api/auth/login") // React에서 fetch 보낼 주소
+                .usernameParameter("homepageId")       // React에서 보낼 ID 키값
+                .passwordParameter("password")         // React에서 보낼 PW 키값
+                .successHandler(successHandler) // 분리한 핸들러 연결
+                .permitAll()
+        );
 
         http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/test").permitAll()
-                .requestMatchers("/api/auth/**", "/api/auth/login", "/api/auth").permitAll()
+                .requestMatchers("/api/auth/**").permitAll()
                 .anyRequest().authenticated()
         );
+
         return http.build();
     }
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http,CustomLoginSuccessHandler successHandler) throws Exception {
+        http
+                .csrf(csrf -> csrf.disable())
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/auth/**").permitAll() // 로그인 허용
+                        .anyRequest().authenticated()
+                )
+                .formLogin(form -> form
+                        .loginProcessingUrl("/api/auth/login")
+                        .usernameParameter("homepageId") // 리액트 formData 키값과 일치 필수
+                        .successHandler(successHandler)
+                        .failureHandler((req, res, e) -> { // 실패 시 JSON 응답
+                            res.setStatus(401);
+                            res.getWriter().write("{\"error\":\"login failed\"}");
+                        })
+                );
+        // .oauth2Login(...) -> 문제가 해결될 때까지 잠시 주석 처리하세요.
+
+        return http.build();
+    }
+
 }

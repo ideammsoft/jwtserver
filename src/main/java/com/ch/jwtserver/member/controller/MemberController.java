@@ -33,7 +33,7 @@ public class MemberController {
     }
 
     @PostMapping("/login")
-    public LoginResponse login(@RequestBody MemberRequest request) throws IllegalAccessException{
+    public LoginResponse login(MemberRequest request) throws IllegalAccessException{
         //원래는 스프링 시큐리티가 알아서 회원정보 검증을 수행하지만 현재로는 formLogin 비활성화 ㅅ켜놓음
         //참고로 formLogin.disble()하였다고 하여 시큐리티의 필터체인이 동작하지 않는 건 아님
         //formLogin.disble()은 UsernamePasswordAuthenticationFilter로 통한 요청 흐름을 안타겠다는 의미임
