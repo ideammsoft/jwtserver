@@ -24,3 +24,10 @@ create table member(
     , provider_id int
     , constraint fk_privider_member foreign key (provider_id) references provider(provider_id)
 );
+
+create table member(
+    member_id bigint primary key auto_increment
+    , username varchar(50)
+    , password varchar(64) not null
+    , name varchar(50)
+);

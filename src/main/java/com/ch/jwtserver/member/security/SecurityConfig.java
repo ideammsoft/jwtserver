@@ -72,27 +72,27 @@ public class SecurityConfig {
 
         return http.build();
     }
-    @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http,CustomLoginSuccessHandler successHandler) throws Exception {
-        http
-                .csrf(csrf -> csrf.disable())
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll() // 로그인 허용
-                        .anyRequest().authenticated()
-                )
-                .formLogin(form -> form
-                        .loginProcessingUrl("/api/auth/login")
-                        .usernameParameter("homepageId") // 리액트 formData 키값과 일치 필수
-                        .successHandler(successHandler)
-                        .failureHandler((req, res, e) -> { // 실패 시 JSON 응답
-                            res.setStatus(401);
-                            res.getWriter().write("{\"error\":\"login failed\"}");
-                        })
-                );
-        // .oauth2Login(...) -> 문제가 해결될 때까지 잠시 주석 처리하세요.
-
-        return http.build();
-    }
+//    @Bean
+//    public SecurityFilterChain filterChain(HttpSecurity http,CustomLoginSuccessHandler successHandler) throws Exception {
+//        http
+//                .csrf(csrf -> csrf.disable())
+//                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+//                .authorizeHttpRequests(auth -> auth
+//                        .requestMatchers("/api/auth/**").permitAll() // 로그인 허용
+//                        .anyRequest().authenticated()
+//                )
+//                .formLogin(form -> form
+//                        .loginProcessingUrl("/api/auth/login")
+//                        .usernameParameter("homepageId") // 리액트 formData 키값과 일치 필수
+//                        .successHandler(successHandler)
+//                        .failureHandler((req, res, e) -> { // 실패 시 JSON 응답
+//                            res.setStatus(401);
+//                            res.getWriter().write("{\"error\":\"login failed\"}");
+//                        })
+//                );
+//        // .oauth2Login(...) -> 문제가 해결될 때까지 잠시 주석 처리하세요.
+//
+//        return http.build();
+//    }
 
 }
